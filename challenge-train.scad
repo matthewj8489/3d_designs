@@ -32,23 +32,22 @@ right(gear_d*2)
 spur_gear(circ_pitch=circ_pitch, teeth=teeth*3, thickness=4, shaft_diam=axle_receiver_radius()*2);
 
 up(2)
-chassis_rail(circ_pitch=circ_pitch, teeth=teeth);
+chassis_rail(circ_pitch=circ_pitch, teeth=teeth, holes=4);
 
-module chassis_rail(circ_pitch=3, teeth=20, thickness=5) {
+module chassis_rail(circ_pitch=3, teeth=20, thickness=5, holes=3) {
     gear_d = gear_dist(circ_pitch=circ_pitch, teeth1=teeth, teeth2=teeth);
     rail_hole_exterior_r = loose_axle_holder_radius() + 1.1;
 
     difference() {
 
         left(rail_hole_exterior_r) fwd(rail_hole_exterior_r)
-            cube([gear_d*2+rail_hole_exterior_r*2, rail_hole_exterior_r*2, thickness]);
+            cube([gear_d*(holes-1)+rail_hole_exterior_r*2, rail_hole_exterior_r*2, thickness]);
 
         up(thickness/2) {
-            cyl(thickness+1, loose_axle_holder_radius());
-            right(gear_d)
-                cyl(thickness+1, loose_axle_holder_radius());
-            right(gear_d*2)
-                cyl(thickness+1, loose_axle_holder_radius());
+            for (hole_idx = [0 : 1 : (holes-1)]) {
+                right(gear_d*hole_idx)
+                    cyl(thickness+1, loose_axle_holder_radius());
+            }
         }
     }
 }
