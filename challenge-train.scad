@@ -7,6 +7,8 @@ use <LEGO.scad/LEGO.scad>; //https://github.com/cfinke/LEGO.scad
 $o = 0.1; // global overlap variable
 $slop = 0.075; //0.05 // slop to make connectors fit snug: 20% infill, Fine resolution
 
+function axle_receiver_radius() = 1 + get_slop();
+function loose_axle_holder_radius() = 1.4;
 
 // Gear Ratios
 // https://www.youtube.com/watch?v=txQs3x-UN34&t=136s
@@ -16,13 +18,69 @@ $slop = 0.075; //0.05 // slop to make connectors fit snug: 20% infill, Fine reso
 // going from a smaller gear to a larger gear increases torque but decreases speed
 // going from a larger gear to a smaller gear decreases torque but increases speed
 
+circ_pitch=3;
+teeth=10;
+gear_d = gear_dist(circ_pitch=circ_pitch, teeth1=teeth, teeth2=teeth);
+// spur_gear(circ_pitch=circ_pitch, teeth=teeth, thickness=4, shaft_diam=axle_receiver_radius()*2);
+// right(gear_d)
+// spur_gear(circ_pitch=circ_pitch, teeth=teeth, thickness=4, shaft_diam=axle_receiver_radius()*2);
+// right(gear_d*2)
+// spur_gear(circ_pitch=circ_pitch, teeth=teeth, thickness=4, shaft_diam=axle_receiver_radius()*2);
+
+spur_gear(circ_pitch=circ_pitch, teeth=teeth, thickness=4, shaft_diam=axle_receiver_radius()*2);
+right(gear_d*2)
+spur_gear(circ_pitch=circ_pitch, teeth=teeth*3, thickness=4, shaft_diam=axle_receiver_radius()*2);
+
+up(2)
+chassis_rail(circ_pitch=circ_pitch, teeth=teeth);
+
+module chassis_rail(circ_pitch=3, teeth=20, thickness=5) {
+    gear_d = gear_dist(circ_pitch=circ_pitch, teeth1=teeth, teeth2=teeth);
+    rail_hole_exterior_r = loose_axle_holder_radius() + 1.1;
+
+    difference() {
+
+        left(rail_hole_exterior_r) fwd(rail_hole_exterior_r)
+            cube([gear_d*2+rail_hole_exterior_r*2, rail_hole_exterior_r*2, thickness]);
+
+        up(thickness/2) {
+            cyl(thickness+1, loose_axle_holder_radius());
+            right(gear_d)
+                cyl(thickness+1, loose_axle_holder_radius());
+            right(gear_d*2)
+                cyl(thickness+1, loose_axle_holder_radius());
+        }
+    }
+}
 //chassis(16, 2, 4);
 //chassis_v2(16, 2);
 
-//train_wheel(axle_receiver_h=1);
+//train_wheel(axle_receiver_h=1, gear_thickness=2);
 // right(26) up(3)
 // spur_gear(circ_pitch=2, teeth=44, thickness=2);
-spur_gear(circ_pitch=2, teeth=34, thickness=4, shaft_diam=axle_receiver_radius()*2);
+
+// circ_pitch=3;
+// teeth1=40;
+// teeth2=48;
+// gear_d = gear_dist(circ_pitch=circ_pitch, teeth1=teeth1, teeth2=teeth2);
+// spur_gear(circ_pitch=circ_pitch, teeth=teeth1, thickness=4, shaft_diam=axle_receiver_radius()*2);
+// right(gear_d)
+// spur_gear(circ_pitch=circ_pitch, teeth=teeth2, thickness=4, shaft_diam=axle_receiver_radius()*2);
+
+// up(4) {
+//     thickness = 2;
+//     difference() {
+//         left(3) fwd(3)
+//             cube([gear_d+3*2, 3*2, thickness]);
+
+//         up(thickness/2) {
+//             cyl(thickness+1, loose_axle_holder_radius());
+//             right(gear_d)
+//                 cyl(thickness+1, loose_axle_holder_radius());
+//         }
+//     }
+// }
+
 
 module wheel_with_gear() {
     // wheel, gear, axle connector
@@ -35,7 +93,6 @@ module wheel_with_gear() {
     train_wheel(axle_receiver_h = 1, gear_thickness = 0);
 }
 
-function axle_receiver_radius() = 1 + get_slop();
 
 module train_wheel(wheel_thickness=3, axle_receiver_h=3, gear_thickness=2) {
     gear_displacement = gear_thickness > 0 ? wheel_thickness / 2 + gear_thickness / 2 : 0;
@@ -44,12 +101,12 @@ module train_wheel(wheel_thickness=3, axle_receiver_h=3, gear_thickness=2) {
     difference() {
         union() {
             // wheel
-            cyl(wheel_thickness, 12);
+            cyl(wheel_thickness, 18);
 
             // gear
             if (gear_thickness > 0) {
                 up(gear_displacement)
-                spur_gear(circ_pitch=2, teeth=34, thickness=gear_thickness);
+                spur_gear(circ_pitch=2, teeth=48, thickness=gear_thickness);
             }
 
             // axle receiver
