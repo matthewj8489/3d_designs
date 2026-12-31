@@ -27,9 +27,10 @@ gear_d = gear_dist(circ_pitch=circ_pitch, teeth1=teeth, teeth2=teeth);
 // right(gear_d*2)
 // spur_gear(circ_pitch=circ_pitch, teeth=teeth, thickness=4, shaft_diam=axle_receiver_radius()*2);
 
-spur_gear(circ_pitch=circ_pitch, teeth=teeth, thickness=4, shaft_diam=axle_receiver_radius()*2);
-right(gear_d*2)
+zrot(30)
 spur_gear(circ_pitch=circ_pitch, teeth=teeth*3, thickness=4, shaft_diam=axle_receiver_radius()*2);
+right(gear_d*2)
+spur_gear(circ_pitch=circ_pitch, teeth=teeth, thickness=4, shaft_diam=axle_receiver_radius()*2);
 
 up(2)
 chassis_rail(circ_pitch=circ_pitch, teeth=teeth, holes=4);
